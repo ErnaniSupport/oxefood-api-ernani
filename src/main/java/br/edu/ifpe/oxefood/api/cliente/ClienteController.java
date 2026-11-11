@@ -13,39 +13,41 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/cliente")
 public class ClienteController {
 
     private final ClienteService clienteService;
 
-    public ClienteController(ClienteService clienteService) {
-        this.clienteService = clienteService;
+    public ClienteController(ClienteService service) {
+        this.clienteService = service;
     }
 
     @PostMapping
-    public ResponseEntity<Cliente> cadastrar(@RequestBody ClienteDTO dto) {
-        Cliente clienteCadastrado = clienteService.cadastrar(dto);
+    public ResponseEntity<Cliente> cadastrar(@RequestBody @Valid ClienteDTO dto) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(clienteCadastrado);
+        Cliente clienteCadastrado = clienteService.cadastrar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(clienteCadastrado);
     }
 
     @PutMapping
-    public ResponseEntity<Cliente> atualizar(@RequestBody ClienteDTO dto) {
-        Cliente clienteAtualizado = clienteService.atualizar(dto);
+    public ResponseEntity<Cliente> atualizar(@RequestBody @Valid ClienteDTO dto) {
 
-        return ResponseEntity.ok(clienteAtualizado);
+	    Cliente clienteAtualizado = clienteService.atualizar(dto);
+	    return ResponseEntity.ok(clienteAtualizado);
     }
 
     @GetMapping
     public ResponseEntity<List<Cliente>> listar() {
+
         return ResponseEntity.ok(clienteService.listar());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Cliente> buscarPorId(@PathVariable Long id) {
+
         return ResponseEntity.ok(clienteService.buscarPorId(id));
     }
 
@@ -55,5 +57,27 @@ public class ClienteController {
         clienteService.remover(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/endereco/{clienteId}")
+    public ResponseEntity<EnderecoCliente> adicionarEnderecoCliente(@PathVariable("clienteId") Long clienteId, @RequestBody @Valid EnderecoClienteDTO dto) {
+
+        EnderecoCliente endereco = clienteService.adicionarEnderecoCliente(clienteId, dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(endereco);
+    }
+
+    @PutMapping("/endereco/{enderecoId}")
+    public ResponseEntity<EnderecoCliente> atualizarEnderecoCliente(@PathVariable("enderecoId") Long enderecoId, @RequestBody EnderecoClienteDTO dto) {
+
+        EnderecoCliente endereco = clienteService.atualizarEnderecoCliente(enderecoId, dto);
+        return ResponseEntity.ok(endereco);
+    }
+
+    @DeleteMapping("/endereco/{enderecoId}")
+    public ResponseEntity<Void> removerEnderecoCliente(@PathVariable("enderecoId") Long enderecoId) {
+
+        clienteService.removerEnderecoCliente(enderecoId);
+        return ResponseEntity.noContent().build();
+    }
+
 
 }
