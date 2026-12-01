@@ -11,16 +11,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/produto")
 public class ProdutoController {
- 
+
     private final ProdutoService produtoService;
 
     public ProdutoController(ProdutoService service) {
-        
+
         this.produtoService = service;
     }
 
@@ -46,8 +48,8 @@ public class ProdutoController {
     @PutMapping
     public ResponseEntity<Produto> atualizar(@RequestBody ProdutoDTO dto) {
 
-	    Produto produtoAtualizado = produtoService.atualizar(dto);
-	    return ResponseEntity.ok(produtoAtualizado);
+        Produto produtoAtualizado = produtoService.atualizar(dto);
+        return ResponseEntity.ok(produtoAtualizado);
     }
 
     @DeleteMapping("/{id}")
@@ -56,5 +58,22 @@ public class ProdutoController {
         produtoService.remover(id);
         return ResponseEntity.noContent().build();
     }
-    
+
+    @PostMapping("/filtrar")
+    public List<Produto> filtrar(
+            @RequestParam(value = "codigo", required = false) String codigo,
+            @RequestParam(value = "titulo", required = false) String titulo,
+            @RequestParam(value = "idCategoria", required = false) Long idCategoria) {
+
+        return produtoService.filtrar(codigo, titulo, idCategoria);
+    }
+
+    @PostMapping("/{id}")
+    public ResponseEntity<Produto> saveImage(@PathVariable Long id,
+            @RequestParam(value = "imagem", required = true) MultipartFile imagem) {
+
+        Produto produto = produtoService.saveImage(id, imagem);
+        return ResponseEntity.status(HttpStatus.CREATED).body(produto);
+    }
+
 }

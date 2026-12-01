@@ -13,30 +13,39 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.edu.ifpe.oxefood.api.acesso.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/cliente")
+@Tag(name = "API Cliente", description = "API responsável pelos servidos de cliente no sistema")
 public class ClienteController {
 
     private final ClienteService clienteService;
+    private final UsuarioService usuarioService;
 
-    public ClienteController(ClienteService service) {
+    public ClienteController(ClienteService service, UsuarioService usuarioService) {
+
         this.clienteService = service;
+        this.usuarioService = usuarioService;
     }
 
+    @Operation(summary = "Serviço responsável por salvar um cliente no sistema.", description = "Exemplo de descrição de um endpoint responsável por inserir um cliente no sistema.")
     @PostMapping
-    public ResponseEntity<Cliente> cadastrar(@RequestBody @Valid ClienteDTO dto) {
+    public ResponseEntity<Cliente> cadastrar(@RequestBody @Valid ClienteDTO dto, HttpServletRequest request) {
 
-        Cliente clienteCadastrado = clienteService.cadastrar(dto);
+        Cliente clienteCadastrado = clienteService.cadastrar(dto, usuarioService.obterUsuarioLogado(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteCadastrado);
     }
 
     @PutMapping
-    public ResponseEntity<Cliente> atualizar(@RequestBody @Valid ClienteDTO dto) {
+    public ResponseEntity<Cliente> atualizar(@RequestBody @Valid ClienteDTO dto, HttpServletRequest request) {
 
-	    Cliente clienteAtualizado = clienteService.atualizar(dto);
-	    return ResponseEntity.ok(clienteAtualizado);
+        Cliente clienteAtualizado = clienteService.atualizar(dto, usuarioService.obterUsuarioLogado(request));
+        return ResponseEntity.ok(clienteAtualizado);
     }
 
     @GetMapping
@@ -59,14 +68,16 @@ public class ClienteController {
     }
 
     @PostMapping("/endereco/{clienteId}")
-    public ResponseEntity<EnderecoCliente> adicionarEnderecoCliente(@PathVariable("clienteId") Long clienteId, @RequestBody @Valid EnderecoClienteDTO dto) {
+    public ResponseEntity<EnderecoCliente> adicionarEnderecoCliente(@PathVariable("clienteId") Long clienteId,
+            @RequestBody @Valid EnderecoClienteDTO dto) {
 
         EnderecoCliente endereco = clienteService.adicionarEnderecoCliente(clienteId, dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(endereco);
     }
 
     @PutMapping("/endereco/{enderecoId}")
-    public ResponseEntity<EnderecoCliente> atualizarEnderecoCliente(@PathVariable("enderecoId") Long enderecoId, @RequestBody EnderecoClienteDTO dto) {
+    public ResponseEntity<EnderecoCliente> atualizarEnderecoCliente(@PathVariable("enderecoId") Long enderecoId,
+            @RequestBody EnderecoClienteDTO dto) {
 
         EnderecoCliente endereco = clienteService.atualizarEnderecoCliente(enderecoId, dto);
         return ResponseEntity.ok(endereco);
@@ -78,6 +89,4 @@ public class ClienteController {
         clienteService.removerEnderecoCliente(enderecoId);
         return ResponseEntity.noContent().build();
     }
-
-
 }

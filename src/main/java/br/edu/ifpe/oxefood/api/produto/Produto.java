@@ -24,9 +24,6 @@ public class Produto extends EntidadeAuditavel {
     @ManyToOne
     private CategoriaProduto categoria;
     
-    //@Column
-    //private Long idCategoria;
-
     @Column
     private String codigo;
 
@@ -44,6 +41,9 @@ public class Produto extends EntidadeAuditavel {
 
     @Column
     private Integer tempoEntregaMaximo;
+
+    @Column
+    private String imagem;
 
 }
 
